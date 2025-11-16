@@ -349,14 +349,32 @@ function App() {
             {projection ? (
               <div className="space-y-4">
                 <div>
-                  <Badge 
-                    className="mb-2" 
-                    variant={projection.outlook?.toLowerCase().includes('alta') ? 'default' : 'secondary'}
-                    data-testid="projection-outlook-badge"
-                  >
-                    {projection.outlook}
-                  </Badge>
+                  <div className="flex gap-2 mb-2">
+                    <Badge 
+                      variant={projection.outlook?.toLowerCase().includes('alta') ? 'default' : 'secondary'}
+                      data-testid="projection-outlook-badge"
+                    >
+                      {projection.outlook}
+                    </Badge>
+                    {projection.tendency && (
+                      <Badge 
+                        variant={projection.tendency === 'ALTA' ? 'default' : 'destructive'}
+                        data-testid="projection-tendency-badge"
+                        className="font-bold"
+                      >
+                        TENDÊNCIA: {projection.tendency}
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-sm text-gray-300" data-testid="projection-analysis">{projection.analysis}</p>
+                  {projection.tendency && (
+                    <p className="text-xs text-gray-400 mt-2 italic">
+                      {projection.tendency === 'ALTA' 
+                        ? '📈 Bolsa de café NY com expectativa de valorização nos próximos dias'
+                        : '📉 Bolsa de café NY com expectativa de queda nos próximos dias'
+                      }
+                    </p>
+                  )}
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-emerald-400 mb-2">FATORES CHAVE:</h4>
