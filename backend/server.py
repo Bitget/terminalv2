@@ -292,6 +292,7 @@ Retorne APENAS o JSON, sem texto adicional."""
             projection = {
                 "outlook": "Estável com tendência de alta",
                 "analysis": response[:200] if len(response) > 200 else response,
+                "tendency": "ALTA",
                 "key_factors": ["Safra favorável", "Demanda crescente", "Dólar valorizado"]
             }
         
