@@ -29,7 +29,7 @@ function App() {
           time: new Date().toLocaleTimeString('pt-BR'),
           kc: response.data.kc?.price || 0,
           dol: response.data.dol?.open || response.data.dol?.price || 0,
-          cofy: response.data.cofy?.cofy_usdt || response.data.cofy?.price || 0,
+          cofy: response.data.cofy?.cofy_brl || 0,
         };
         const updated = [...prev, newData];
         // Manter apenas últimos 60 pontos
