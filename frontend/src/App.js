@@ -1,0 +1,379 @@
+import { useState, useEffect } from "react";
+import "@/App.css";
+import axios from "axios";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { ArrowUp, ArrowDown, Minus, TrendingUp, DollarSign, Coffee, Newspaper, Brain } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+function App() {
+  const [coffeeData, setCoffeeData] = useState({ kc: null, dol: null, cofy: null });
+  const [historicalData, setHistoricalData] = useState([]);
+  const [news, setNews] = useState([]);
+  const [projection, setProjection] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdate, setLastUpdate] = useState(new Date());
+
+  // Buscar dados de cotação
+  const fetchCoffeeData = async () => {
+    try {
+      const response = await axios.get(`${API}/coffee/all`);
+      setCoffeeData(response.data);
+      
+      // Adicionar ao histórico
+      setHistoricalData(prev => {
+        const newData = {
+          time: new Date().toLocaleTimeString('pt-BR'),
+          kc: response.data.kc?.price || response.data.kc?.valor || 0,
+          dol: response.data.dol?.price || response.data.dol?.valor || 0,
+          cofy: response.data.cofy?.price || response.data.cofy?.valor || 0,
+        };
+        const updated = [...prev, newData];
+        // Manter apenas últimos 60 pontos
+        return updated.slice(-60);
+      });
+      
+      setLastUpdate(new Date());
+    } catch (error) {
+      console.error('Erro ao buscar dados:', error);
+    }
+  };
+
+  // Buscar notícias
+  const fetchNews = async () => {
+    try {
+      const response = await axios.get(`${API}/news/coffee`);
+      setNews(response.data.news || []);
+    } catch (error) {
+      console.error('Erro ao buscar notícias:', error);
+    }
+  };
+
+  // Buscar projeção com IA
+  const fetchProjection = async () => {
+    try {
+      const newsResponse = await axios.get(`${API}/news/coffee`);
+      const projectionResponse = await axios.post(`${API}/analysis/projection`, newsResponse.data);
+      setProjection(projectionResponse.data);
+    } catch (error) {
+      console.error('Erro ao buscar projeção:', error);
+    }
+  };
+
+  // Inicialização
+  useEffect(() => {
+    const init = async () => {
+      setLoading(true);
+      await Promise.all([fetchCoffeeData(), fetchNews(), fetchProjection()]);
+      setLoading(false);
+    };
+    init();
+  }, []);
+
+  // Atualizar dados a cada 1 segundo
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchCoffeeData();
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Atualizar notícias e projeção a cada 30 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchNews();
+      fetchProjection();
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Calcular variação
+  const getVariation = (current, previous) => {
+    if (!current || !previous) return { value: 0, trend: 'neutral' };
+    const diff = current - previous;
+    const percent = ((diff / previous) * 100).toFixed(2);
+    return {
+      value: percent,
+      trend: diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral'
+    };
+  };
+
+  const TrendIcon = ({ trend }) => {
+    if (trend === 'up') return <ArrowUp className="w-4 h-4" data-testid="trend-up-icon" />;
+    if (trend === 'down') return <ArrowDown className="w-4 h-4" data-testid="trend-down-icon" />;
+    return <Minus className="w-4 h-4" data-testid="trend-neutral-icon" />;
+  };
+
+  const getTrendColor = (trend) => {
+    if (trend === 'up') return 'text-emerald-400';
+    if (trend === 'down') return 'text-red-500';
+    return 'text-gray-400';
+  };
+
+  // Extrair valores
+  const kcPrice = coffeeData.kc?.price || coffeeData.kc?.valor || 0;
+  const dolPrice = coffeeData.dol?.price || coffeeData.dol?.valor || 0;
+  const cofyPrice = coffeeData.cofy?.price || coffeeData.cofy?.valor || 0;
+
+  const kcVariation = historicalData.length > 1 
+    ? getVariation(historicalData[historicalData.length - 1].kc, historicalData[historicalData.length - 2].kc)
+    : { value: 0, trend: 'neutral' };
+  
+  const dolVariation = historicalData.length > 1 
+    ? getVariation(historicalData[historicalData.length - 1].dol, historicalData[historicalData.length - 2].dol)
+    : { value: 0, trend: 'neutral' };
+  
+  const cofyVariation = historicalData.length > 1 
+    ? getVariation(historicalData[historicalData.length - 1].cofy, historicalData[historicalData.length - 2].cofy)
+    : { value: 0, trend: 'neutral' };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center" data-testid="loading-screen">
+        <div className="text-emerald-400 text-2xl font-mono animate-pulse">CARREGANDO TERMINAL TRADER...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white p-4" data-testid="main-app">
+      {/* Header */}
+      <header className="mb-6 border-b border-emerald-900/30 pb-4" data-testid="app-header">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Coffee className="w-8 h-8 text-emerald-400" />
+            <h1 className="text-3xl font-bold text-emerald-400 font-mono" style={{fontFamily: 'Space Mono, monospace'}}>
+              TERMINAL TRADER - CAFÉ NY
+            </h1>
+          </div>
+          <div className="text-right" data-testid="last-update-info">
+            <div className="text-xs text-gray-500 font-mono">ÚLTIMA ATUALIZAÇÃO</div>
+            <div className="text-sm text-emerald-400 font-mono">{lastUpdate.toLocaleTimeString('pt-BR')}</div>
+          </div>
+        </div>
+      </header>
+
+      {/* Cotações em destaque */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        {/* Café KC */}
+        <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="coffee-kc-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
+              <Coffee className="w-5 h-5" />
+              CAFÉ KC (NY)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-4xl font-bold text-white font-mono" data-testid="kc-price">
+                  {kcPrice.toFixed(2)}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">USD/LB</div>
+              </div>
+              <div className={`flex items-center gap-1 ${getTrendColor(kcVariation.trend)}`} data-testid="kc-variation">
+                <TrendIcon trend={kcVariation.trend} />
+                <span className="text-xl font-bold">{kcVariation.value}%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Dólar */}
+        <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="dollar-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
+              <DollarSign className="w-5 h-5" />
+              DÓLAR
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-4xl font-bold text-white font-mono" data-testid="dol-price">
+                  {dolPrice.toFixed(4)}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">BRL/USD</div>
+              </div>
+              <div className={`flex items-center gap-1 ${getTrendColor(dolVariation.trend)}`} data-testid="dol-variation">
+                <TrendIcon trend={dolVariation.trend} />
+                <span className="text-xl font-bold">{dolVariation.value}%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Token COFY */}
+        <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="cofy-token-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
+              <TrendingUp className="w-5 h-5" />
+              TOKEN COFY
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-4xl font-bold text-white font-mono" data-testid="cofy-price">
+                  {cofyPrice.toFixed(6)}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">USD</div>
+              </div>
+              <div className={`flex items-center gap-1 ${getTrendColor(cofyVariation.trend)}`} data-testid="cofy-variation">
+                <TrendIcon trend={cofyVariation.trend} />
+                <span className="text-xl font-bold">{cofyVariation.value}%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Gráfico e Informações */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        {/* Gráfico */}
+        <Card className="lg:col-span-2 bg-zinc-950 border-emerald-900/30" data-testid="chart-card">
+          <CardHeader>
+            <CardTitle className="text-emerald-400 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5" />
+              GRÁFICO EM TEMPO REAL
+            </CardTitle>
+            <CardDescription className="text-gray-500">Últimos 60 segundos</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={historicalData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
+                <XAxis 
+                  dataKey="time" 
+                  stroke="#6b7280" 
+                  style={{ fontSize: '12px', fontFamily: 'monospace' }}
+                />
+                <YAxis 
+                  stroke="#6b7280" 
+                  style={{ fontSize: '12px', fontFamily: 'monospace' }}
+                />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: '#18181b', 
+                    border: '1px solid #10b981',
+                    borderRadius: '4px'
+                  }}
+                />
+                <Legend />
+                <Line 
+                  type="monotone" 
+                  dataKey="kc" 
+                  stroke="#10b981" 
+                  strokeWidth={2}
+                  dot={false}
+                  name="Café KC"
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="dol" 
+                  stroke="#3b82f6" 
+                  strokeWidth={2}
+                  dot={false}
+                  name="Dólar"
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="cofy" 
+                  stroke="#f59e0b" 
+                  strokeWidth={2}
+                  dot={false}
+                  name="COFY"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Projeção IA */}
+        <Card className="bg-zinc-950 border-emerald-900/30" data-testid="ai-projection-card">
+          <CardHeader>
+            <CardTitle className="text-emerald-400 flex items-center gap-2">
+              <Brain className="w-5 h-5" />
+              PROJEÇÃO IA
+            </CardTitle>
+            <CardDescription className="text-gray-500">Análise baseada em notícias</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {projection ? (
+              <div className="space-y-4">
+                <div>
+                  <Badge 
+                    className="mb-2" 
+                    variant={projection.outlook?.toLowerCase().includes('alta') ? 'default' : 'secondary'}
+                    data-testid="projection-outlook-badge"
+                  >
+                    {projection.outlook}
+                  </Badge>
+                  <p className="text-sm text-gray-300" data-testid="projection-analysis">{projection.analysis}</p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-semibold text-emerald-400 mb-2">FATORES CHAVE:</h4>
+                  <ul className="space-y-1" data-testid="projection-factors">
+                    {projection.key_factors?.map((factor, idx) => (
+                      <li key={idx} className="text-xs text-gray-400 flex items-start gap-2">
+                        <span className="text-emerald-400 mt-0.5">▸</span>
+                        <span>{factor}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <div className="text-gray-500 text-sm">Carregando projeção...</div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Notícias */}
+      <Card className="bg-zinc-950 border-emerald-900/30" data-testid="news-card">
+        <CardHeader>
+          <CardTitle className="text-emerald-400 flex items-center gap-2">
+            <Newspaper className="w-5 h-5" />
+            NOTÍCIAS DO AGRO - CAFÉ BRASIL
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {news.map((article, idx) => (
+              <div 
+                key={idx} 
+                className="p-4 bg-zinc-900/50 border border-zinc-800 rounded hover:border-emerald-500/50 transition-all"
+                data-testid={`news-article-${idx}`}
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <Badge 
+                    variant={article.sentiment === 'positive' ? 'default' : 'destructive'}
+                    className="text-xs"
+                  >
+                    {article.sentiment === 'positive' ? '↑ POSITIVO' : '↓ NEGATIVO'}
+                  </Badge>
+                  <span className="text-xs text-gray-500">{article.date}</span>
+                </div>
+                <h3 className="text-sm font-semibold text-white mb-2">{article.title}</h3>
+                <p className="text-xs text-gray-400">{article.summary}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Footer */}
+      <footer className="mt-6 text-center text-xs text-gray-600 font-mono">
+        <p>TERMINAL TRADER © 2025 | DADOS EM TEMPO REAL | POWERED BY IA</p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

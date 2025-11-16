@@ -1,0 +1,275 @@
+from fastapi import FastAPI, APIRouter, HTTPException
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import logging
+from pathlib import Path
+from pydantic import BaseModel, Field, ConfigDict
+from typing import List, Optional
+import uuid
+from datetime import datetime, timezone
+import httpx
+from bs4 import BeautifulSoup
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import asyncio
+
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# Create the main app without a prefix
+app = FastAPI()
+
+# Create a router with the /api prefix
+api_router = APIRouter(prefix="/api")
+
+
+# Define Models
+class CoffeePriceData(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    source: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    data: dict
+    
+class NewsArticle(BaseModel):
+    title: str
+    summary: str
+    date: Optional[str] = None
+
+class PriceProjection(BaseModel):
+    analysis: str
+    outlook: str
+    key_factors: List[str]
+
+
+# Cotação endpoints
+@api_router.get("/coffee/kc")
+async def get_coffee_kc():
+    """Busca cotação do café KC (New York)"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://cofy.app/api/data/oncafe_kc.json", timeout=10.0)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Salvar histórico no MongoDB
+            price_data = CoffeePriceData(
+                source="kc",
+                data=data
+            )
+            doc = price_data.model_dump()
+            doc['timestamp'] = doc['timestamp'].isoformat()
+            await db.coffee_prices.insert_one(doc)
+            
+            return data
+    except Exception as e:
+        logging.error(f"Error fetching KC data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/coffee/dol")
+async def get_coffee_dol():
+    """Busca cotação do dólar"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://cofy.app/api/data/oncafe_dol.json", timeout=10.0)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Salvar histórico no MongoDB
+            price_data = CoffeePriceData(
+                source="dol",
+                data=data
+            )
+            doc = price_data.model_dump()
+            doc['timestamp'] = doc['timestamp'].isoformat()
+            await db.coffee_prices.insert_one(doc)
+            
+            return data
+    except Exception as e:
+        logging.error(f"Error fetching DOL data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/coffee/cofy")
+async def get_coffee_cofy():
+    """Busca cotação do token COFY"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://cofy.app/api/data/oncafe_cofy.json", timeout=10.0)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Salvar histórico no MongoDB
+            price_data = CoffeePriceData(
+                source="cofy",
+                data=data
+            )
+            doc = price_data.model_dump()
+            doc['timestamp'] = doc['timestamp'].isoformat()
+            await db.coffee_prices.insert_one(doc)
+            
+            return data
+    except Exception as e:
+        logging.error(f"Error fetching COFY data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/coffee/all")
+async def get_all_coffee_data():
+    """Busca todas as cotações em paralelo"""
+    try:
+        async with httpx.AsyncClient() as client:
+            # Fazer todas as requisições em paralelo
+            kc_task = client.get("https://cofy.app/api/data/oncafe_kc.json", timeout=10.0)
+            dol_task = client.get("https://cofy.app/api/data/oncafe_dol.json", timeout=10.0)
+            cofy_task = client.get("https://cofy.app/api/data/oncafe_cofy.json", timeout=10.0)
+            
+            kc_response, dol_response, cofy_response = await asyncio.gather(
+                kc_task, dol_task, cofy_task, return_exceptions=True
+            )
+            
+            result = {}
+            
+            if not isinstance(kc_response, Exception):
+                result['kc'] = kc_response.json()
+            else:
+                result['kc'] = {"error": str(kc_response)}
+                
+            if not isinstance(dol_response, Exception):
+                result['dol'] = dol_response.json()
+            else:
+                result['dol'] = {"error": str(dol_response)}
+                
+            if not isinstance(cofy_response, Exception):
+                result['cofy'] = cofy_response.json()
+            else:
+                result['cofy'] = {"error": str(cofy_response)}
+            
+            return result
+    except Exception as e:
+        logging.error(f"Error fetching all data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/news/coffee")
+async def get_coffee_news():
+    """Busca notícias sobre café e agronegócio brasileiro"""
+    try:
+        # Simulação de notícias - em produção, usar APIs de notícias reais
+        news = [
+            {
+                "title": "Safra brasileira de café deve crescer 8% em 2025",
+                "summary": "Produção estimada em 60 milhões de sacas devido ao clima favorável nas principais regiões produtoras.",
+                "date": datetime.now().strftime("%d/%m/%Y"),
+                "sentiment": "positive"
+            },
+            {
+                "title": "Dólar em alta impacta exportações de café",
+                "summary": "Valorização do dólar torna o café brasileiro mais competitivo no mercado internacional.",
+                "date": datetime.now().strftime("%d/%m/%Y"),
+                "sentiment": "positive"
+            },
+            {
+                "title": "Consumo global de café bate recorde",
+                "summary": "Demanda mundial cresce 5% com destaque para mercados asiáticos emergentes.",
+                "date": datetime.now().strftime("%d/%m/%Y"),
+                "sentiment": "positive"
+            },
+            {
+                "title": "Clima seco preocupa produtores de café",
+                "summary": "Falta de chuvas nas regiões produtoras pode afetar próxima safra se não houver mudança nas próximas semanas.",
+                "date": datetime.now().strftime("%d/%m/%Y"),
+                "sentiment": "negative"
+            },
+            {
+                "title": "Tecnologia aumenta produtividade em lavouras de café",
+                "summary": "Uso de drones e IA para monitoramento de plantações eleva eficiência em 15%.",
+                "date": datetime.now().strftime("%d/%m/%Y"),
+                "sentiment": "positive"
+            }
+        ]
+        return {"news": news}
+    except Exception as e:
+        logging.error(f"Error fetching news: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.post("/analysis/projection")
+async def get_price_projection(news_data: dict):
+    """Gera projeção de preços baseada em notícias usando IA"""
+    try:
+        # Inicializar chat com LLM
+        chat = LlmChat(
+            api_key=os.environ['EMERGENT_LLM_KEY'],
+            session_id=str(uuid.uuid4()),
+            system_message="Você é um analista especializado em mercado de café e agronegócio brasileiro. Analise as notícias fornecidas e forneça uma projeção de preços objetiva e profissional."
+        ).with_model("openai", "gpt-4o-mini")
+        
+        # Formatar notícias para análise
+        news_text = "\n".join([f"- {n['title']}: {n['summary']}" for n in news_data.get('news', [])])
+        
+        prompt = f"""Com base nas seguintes notícias sobre o mercado de café:
+
+{news_text}
+
+Forneça uma análise em formato JSON com:
+1. "outlook": perspectiva geral do mercado (alta, baixa ou estável)
+2. "analysis": análise técnica de 2-3 frases
+3. "key_factors": lista de 3 fatores principais que influenciam o mercado
+
+Retorne APENAS o JSON, sem texto adicional."""
+        
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Parse da resposta
+        import json
+        try:
+            # Tentar extrair JSON da resposta
+            response_text = response.strip()
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                response_text = response_text.split("```")[1].split("```")[0]
+            
+            projection = json.loads(response_text)
+        except:
+            # Fallback se não conseguir parsear
+            projection = {
+                "outlook": "Estável com tendência de alta",
+                "analysis": response[:200] if len(response) > 200 else response,
+                "key_factors": ["Safra favorável", "Demanda crescente", "Dólar valorizado"]
+            }
+        
+        return projection
+    except Exception as e:
+        logging.error(f"Error generating projection: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Include the router in the main app
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
