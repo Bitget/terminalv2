@@ -268,7 +268,8 @@ async def get_price_projection(news_data: dict):
 Forneça uma análise em formato JSON com:
 1. "outlook": perspectiva geral do mercado (alta, baixa ou estável)
 2. "analysis": análise técnica de 2-3 frases
-3. "key_factors": lista de 3 fatores principais que influenciam o mercado
+3. "tendency": "ALTA" ou "BAIXA" - tendência da bolsa de café NY para os próximos dias
+4. "key_factors": lista de 3 fatores principais que influenciam o mercado
 
 Retorne APENAS o JSON, sem texto adicional."""
         
