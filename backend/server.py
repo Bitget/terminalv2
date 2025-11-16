@@ -160,40 +160,88 @@ async def get_all_coffee_data():
 async def get_coffee_news():
     """Busca notícias sobre café e agronegócio brasileiro"""
     try:
-        # Simulação de notícias - em produção, usar APIs de notícias reais
-        news = [
-            {
-                "title": "Safra brasileira de café deve crescer 8% em 2025",
-                "summary": "Produção estimada em 60 milhões de sacas devido ao clima favorável nas principais regiões produtoras.",
-                "date": datetime.now().strftime("%d/%m/%Y"),
-                "sentiment": "positive"
-            },
-            {
-                "title": "Dólar em alta impacta exportações de café",
-                "summary": "Valorização do dólar torna o café brasileiro mais competitivo no mercado internacional.",
-                "date": datetime.now().strftime("%d/%m/%Y"),
-                "sentiment": "positive"
-            },
-            {
-                "title": "Consumo global de café bate recorde",
-                "summary": "Demanda mundial cresce 5% com destaque para mercados asiáticos emergentes.",
-                "date": datetime.now().strftime("%d/%m/%Y"),
-                "sentiment": "positive"
-            },
-            {
-                "title": "Clima seco preocupa produtores de café",
-                "summary": "Falta de chuvas nas regiões produtoras pode afetar próxima safra se não houver mudança nas próximas semanas.",
-                "date": datetime.now().strftime("%d/%m/%Y"),
-                "sentiment": "negative"
-            },
-            {
-                "title": "Tecnologia aumenta produtividade em lavouras de café",
-                "summary": "Uso de drones e IA para monitoramento de plantações eleva eficiência em 15%.",
-                "date": datetime.now().strftime("%d/%m/%Y"),
-                "sentiment": "positive"
-            }
-        ]
-        return {"news": news}
+        # Buscar notícias reais do site Notícias Agrícolas
+        async with httpx.AsyncClient() as client:
+            try:
+                response = await client.get("https://www.noticiasagricolas.com.br/noticias/cafe/", timeout=15.0)
+                response.raise_for_status()
+                
+                soup = BeautifulSoup(response.content, 'html.parser')
+                news = []
+                
+                # Encontrar notícias (ajustar seletores conforme estrutura do site)
+                articles = soup.find_all('article', limit=6) or soup.find_all('div', class_=['noticia', 'news-item'], limit=6)
+                
+                if not articles:
+                    # Tentar seletores alternativos
+                    articles = soup.find_all('div', class_='item', limit=6)
+                
+                for article in articles:
+                    try:
+                        title_elem = article.find(['h2', 'h3', 'h4', 'a'])
+                        title = title_elem.get_text(strip=True) if title_elem else None
+                        
+                        summary_elem = article.find(['p', 'div'], class_=['resumo', 'summary', 'excerpt'])
+                        summary = summary_elem.get_text(strip=True) if summary_elem else ""
+                        
+                        if title and len(title) > 10:
+                            # Determinar sentimento baseado em palavras-chave
+                            text_lower = (title + " " + summary).lower()
+                            sentiment = "positive"
+                            if any(word in text_lower for word in ['queda', 'baixa', 'cai', 'reduz', 'preocupa', 'seca', 'problema']):
+                                sentiment = "negative"
+                            
+                            news.append({
+                                "title": title[:150],
+                                "summary": summary[:200] if summary else "Clique para ler mais",
+                                "date": datetime.now().strftime("%d/%m/%Y"),
+                                "sentiment": sentiment
+                            })
+                    except:
+                        continue
+                
+                # Se não conseguiu buscar, usar notícias padrão
+                if len(news) < 3:
+                    raise Exception("Poucas notícias encontradas")
+                    
+                return {"news": news[:6]}
+                
+            except Exception as scrape_error:
+                logging.warning(f"Erro ao buscar notícias do site: {scrape_error}. Usando notícias padrão.")
+                # Fallback com notícias padrão
+                news = [
+                    {
+                        "title": "Safra brasileira de café deve crescer 8% em 2025",
+                        "summary": "Produção estimada em 60 milhões de sacas devido ao clima favorável nas principais regiões produtoras.",
+                        "date": datetime.now().strftime("%d/%m/%Y"),
+                        "sentiment": "positive"
+                    },
+                    {
+                        "title": "Dólar em alta impacta exportações de café",
+                        "summary": "Valorização do dólar torna o café brasileiro mais competitivo no mercado internacional.",
+                        "date": datetime.now().strftime("%d/%m/%Y"),
+                        "sentiment": "positive"
+                    },
+                    {
+                        "title": "Consumo global de café bate recorde",
+                        "summary": "Demanda mundial cresce 5% com destaque para mercados asiáticos emergentes.",
+                        "date": datetime.now().strftime("%d/%m/%Y"),
+                        "sentiment": "positive"
+                    },
+                    {
+                        "title": "Clima seco preocupa produtores de café",
+                        "summary": "Falta de chuvas nas regiões produtoras pode afetar próxima safra se não houver mudança nas próximas semanas.",
+                        "date": datetime.now().strftime("%d/%m/%Y"),
+                        "sentiment": "negative"
+                    },
+                    {
+                        "title": "Tecnologia aumenta produtividade em lavouras de café",
+                        "summary": "Uso de drones e IA para monitoramento de plantações eleva eficiência em 15%.",
+                        "date": datetime.now().strftime("%d/%m/%Y"),
+                        "sentiment": "positive"
+                    }
+                ]
+                return {"news": news}
     except Exception as e:
         logging.error(f"Error fetching news: {e}")
         raise HTTPException(status_code=500, detail=str(e))
