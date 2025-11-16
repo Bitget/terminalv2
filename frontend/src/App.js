@@ -257,20 +257,39 @@ function App() {
               <TrendingUp className="w-5 h-5" />
               TOKEN COFY
             </CardTitle>
+            <CardDescription className="text-xs text-gray-500">1 Token = 1 Libra de Café Digital</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-end justify-between">
+            <div className="flex items-end justify-between mb-3">
               <div>
                 <div className={`text-4xl font-bold font-mono ${getTrendColor(cofyVariation.trend)}`} data-testid="cofy-price">
                   R$ {cofyPrice.toFixed(2)}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">BRL</div>
+                <div className="text-xs text-gray-500 mt-1">BRL por libra</div>
               </div>
               <div className={`flex items-center gap-1 ${getTrendColor(cofyVariation.trend)}`} data-testid="cofy-variation">
                 <TrendIcon trend={cofyVariation.trend} />
                 <span className="text-xl font-bold">{cofyVariation.value}%</span>
               </div>
             </div>
+            
+            {/* Cálculo da Saca */}
+            <div className="border-t border-zinc-800 pt-3 mb-3">
+              <div className="text-xs text-gray-500 mb-1">SACA DE CAFÉ (60kg = 132.28 libras)</div>
+              <div className="text-2xl font-bold text-white font-mono">
+                R$ {(cofyPrice * 132.2772).toFixed(2)}
+              </div>
+            </div>
+            
+            {/* Botão Comprar */}
+            <button 
+              onClick={() => window.open('https://cofy.app', '_blank')}
+              className="w-full bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2 px-4 rounded transition-colors flex items-center justify-center gap-2"
+              data-testid="buy-cofy-button"
+            >
+              <TrendingUp className="w-4 h-4" />
+              COMPRAR TOKEN
+            </button>
           </CardContent>
         </Card>
       </div>
