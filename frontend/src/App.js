@@ -16,6 +16,25 @@ function App() {
   const [projection, setProjection] = useState(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState(new Date());
+  const [showHelp, setShowHelp] = useState(false);
+
+  // Função para compartilhar notícia
+  const shareNews = (article) => {
+    const text = `${article.title}\n\n${article.summary}\n\nVia Terminal Trader - Café NY`;
+    const url = window.location.href;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: article.title,
+        text: text,
+        url: url
+      }).catch(() => {});
+    } else {
+      // Fallback: copiar para clipboard
+      navigator.clipboard.writeText(text + '\n' + url);
+      alert('Notícia copiada para a área de transferência!');
+    }
+  };
 
   // Buscar dados de cotação
   const fetchCoffeeData = async () => {
