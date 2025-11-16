@@ -178,16 +178,35 @@ function App() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-end justify-between">
+            <div className="flex items-end justify-between mb-3">
               <div>
-                <div className="text-4xl font-bold text-white font-mono" data-testid="kc-price">
+                <div className={`text-4xl font-bold font-mono ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`} data-testid="kc-price">
                   {kcPrice.toFixed(2)}
                 </div>
                 <div className="text-xs text-gray-500 mt-1">USD/LB</div>
               </div>
-              <div className={`flex items-center gap-1 ${getTrendColor(kcVariation.trend)}`} data-testid="kc-variation">
-                <TrendIcon trend={kcVariation.trend} />
-                <span className="text-xl font-bold">{kcVariation.value}%</span>
+              <div className={`flex flex-col items-end gap-1`}>
+                <div className={`flex items-center gap-1 ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`} data-testid="kc-variation">
+                  {kcChangeAbs >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                  <span className="text-xl font-bold">{kcChangePct}%</span>
+                </div>
+                <div className={`text-sm font-mono ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
+                  {kcChangeAbs >= 0 ? '+' : ''}{kcChangeAbs.toFixed(2)} pts
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs border-t border-zinc-800 pt-2">
+              <div>
+                <div className="text-gray-500">Abertura</div>
+                <div className="text-white font-mono">{kcOpen.toFixed(2)}</div>
+              </div>
+              <div>
+                <div className="text-gray-500">Máxima</div>
+                <div className="text-white font-mono">{kcHigh.toFixed(2)}</div>
+              </div>
+              <div>
+                <div className="text-gray-500">Mínima</div>
+                <div className="text-white font-mono">{kcLow.toFixed(2)}</div>
               </div>
             </div>
           </CardContent>
