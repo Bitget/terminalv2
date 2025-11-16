@@ -480,6 +480,104 @@ function App() {
       <footer className="mt-6 text-center text-xs text-gray-600 font-mono">
         <p>TERMINAL TRADER © 2025 | DADOS EM TEMPO REAL | POWERED BY IA</p>
       </footer>
+
+      {/* Botão Flutuante de Ajuda/Suporte */}
+      <button
+        onClick={() => setShowHelp(!showHelp)}
+        className="fixed bottom-6 right-6 bg-emerald-500 hover:bg-emerald-600 text-black p-4 rounded-full shadow-lg transition-all hover:scale-110 z-50"
+        data-testid="help-button"
+        aria-label="Ajuda e Suporte"
+      >
+        <HelpCircle className="w-6 h-6" />
+      </button>
+
+      {/* Modal de Ajuda */}
+      {showHelp && (
+        <div 
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+          onClick={() => setShowHelp(false)}
+          data-testid="help-modal"
+        >
+          <div 
+            className="bg-zinc-950 border border-emerald-500 rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold text-emerald-400 flex items-center gap-2">
+                <HelpCircle className="w-6 h-6" />
+                AJUDA & SUPORTE
+              </h2>
+              <button 
+                onClick={() => setShowHelp(false)}
+                className="text-gray-500 hover:text-white text-2xl"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-4 text-sm text-gray-300">
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">📊 O que é o Terminal Trader?</h3>
+                <p>Terminal profissional para acompanhar cotações de café da Bolsa de NY em tempo real, com análises de IA e notícias do mercado.</p>
+              </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">☕ O que é Token COFY?</h3>
+                <p className="mb-2">Token COFY é um <strong>café digital tokenizado</strong> onde:</p>
+                <ul className="list-disc list-inside space-y-1 ml-4">
+                  <li><strong>1 Token COFY = 1 Libra de Café</strong></li>
+                  <li>60 quilos = 1 saca de café</li>
+                  <li>1 quilo = 2.20462 libras</li>
+                  <li>60 quilos = 132.2772 libras</li>
+                  <li><strong>Preço da Saca = 132.2772 × Valor do Token COFY</strong></li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">🔄 Atualização dos Dados</h3>
+                <ul className="list-disc list-inside space-y-1 ml-4">
+                  <li>Cotações: Atualização a cada <strong>1 segundo</strong></li>
+                  <li>Notícias e Projeções IA: A cada <strong>30 segundos</strong></li>
+                  <li>Gráfico: Histórico dos últimos <strong>60 segundos</strong></li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">📈 Indicadores de Cores</h3>
+                <ul className="list-disc list-inside space-y-1 ml-4">
+                  <li><span className="text-emerald-400">■ Verde:</span> Preço acima da abertura (alta)</li>
+                  <li><span className="text-red-500">■ Vermelho:</span> Preço abaixo da abertura (baixa)</li>
+                  <li><span className="text-gray-400">■ Cinza:</span> Sem variação</li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">🤖 Projeção IA</h3>
+                <p>Nossa IA analisa notícias do mercado de café e fornece:</p>
+                <ul className="list-disc list-inside space-y-1 ml-4">
+                  <li>Perspectiva geral do mercado</li>
+                  <li><strong>Tendência de Alta ou Baixa</strong> para os próximos dias</li>
+                  <li>Fatores-chave que influenciam o mercado</li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">💬 Suporte</h3>
+                <p>Para dúvidas ou suporte técnico:</p>
+                <p className="mt-2">📧 Email: <a href="mailto:suporte@cofy.app" className="text-emerald-400 hover:underline">suporte@cofy.app</a></p>
+                <p>🌐 Site: <a href="https://cofy.app" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">cofy.app</a></p>
+              </section>
+            </div>
+
+            <button
+              onClick={() => setShowHelp(false)}
+              className="mt-6 w-full bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2 px-4 rounded transition-colors"
+            >
+              FECHAR
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
