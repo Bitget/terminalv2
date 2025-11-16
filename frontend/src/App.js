@@ -116,9 +116,9 @@ function App() {
   };
 
   // Extrair valores
-  const kcPrice = coffeeData.kc?.price || coffeeData.kc?.valor || 0;
-  const dolPrice = coffeeData.dol?.price || coffeeData.dol?.valor || 0;
-  const cofyPrice = coffeeData.cofy?.price || coffeeData.cofy?.valor || 0;
+  const kcPrice = coffeeData.kc?.price || 0;
+  const dolPrice = coffeeData.dol?.open || coffeeData.dol?.price || 0;
+  const cofyPrice = coffeeData.cofy?.cofy_usdt || coffeeData.cofy?.price || 0;
 
   const kcVariation = historicalData.length > 1 
     ? getVariation(historicalData[historicalData.length - 1].kc, historicalData[historicalData.length - 2].kc)
