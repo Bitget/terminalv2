@@ -27,9 +27,9 @@ function App() {
       setHistoricalData(prev => {
         const newData = {
           time: new Date().toLocaleTimeString('pt-BR'),
-          kc: response.data.kc?.price || response.data.kc?.valor || 0,
-          dol: response.data.dol?.price || response.data.dol?.valor || 0,
-          cofy: response.data.cofy?.price || response.data.cofy?.valor || 0,
+          kc: response.data.kc?.price || 0,
+          dol: response.data.dol?.open || response.data.dol?.price || 0,
+          cofy: response.data.cofy?.cofy_usdt || response.data.cofy?.price || 0,
         };
         const updated = [...prev, newData];
         // Manter apenas últimos 60 pontos
