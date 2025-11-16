@@ -459,7 +459,17 @@ function App() {
                   <span className="text-xs text-gray-500">{article.date}</span>
                 </div>
                 <h3 className="text-sm font-semibold text-white mb-2">{article.title}</h3>
-                <p className="text-xs text-gray-400">{article.summary}</p>
+                <p className="text-xs text-gray-400 mb-3">{article.summary}</p>
+                
+                {/* Botão Compartilhar */}
+                <button
+                  onClick={() => shareNews(article)}
+                  className="flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 transition-colors"
+                  data-testid={`share-news-${idx}`}
+                >
+                  <Share2 className="w-3 h-3" />
+                  Compartilhar
+                </button>
               </div>
             ))}
           </div>
