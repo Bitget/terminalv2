@@ -223,8 +223,13 @@ async def get_all_coffee_data():
                 dol_task, cofy_task, return_exceptions=True
             )
             
+            # Buscar contrato de referência do MongoDB
+            config = await db.config.find_one({"type": "reference_contract"})
+            reference_symbol = config.get("symbol", "KCH6") if config else "KCH6"
+            
             result = {
                 "symbols": all_data.get("symbols", {}),
+                "reference_symbol": reference_symbol,
                 "ts": all_data.get("ts", "")
             }
             
