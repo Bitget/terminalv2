@@ -253,12 +253,9 @@ async def get_coffee_news():
 async def get_price_projection(news_data: dict):
     """Gera projeção de preços baseada em notícias usando IA"""
     try:
-        # Inicializar chat com LLM
-        chat = LlmChat(
-            api_key=os.environ['EMERGENT_LLM_KEY'],
-            session_id=str(uuid.uuid4()),
-            system_message="Você é um analista especializado em mercado de café e agronegócio brasileiro. Analise as notícias fornecidas e forneça uma projeção de preços objetiva e profissional."
-        ).with_model("openai", "gpt-4o-mini")
+        # Usar OpenAI diretamente
+        import openai
+        openai.api_key = os.environ['OPENAI_API_KEY']
         
         # Formatar notícias para análise
         news_text = "\n".join([f"- {n['title']}: {n['summary']}" for n in news_data.get('news', [])])
