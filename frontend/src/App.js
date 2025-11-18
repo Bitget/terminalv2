@@ -10,8 +10,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 function App() {
-  const [coffeeData, setCoffeeData] = useState({ kc: null, dol: null, cofy: null });
-  const [historicalData, setHistoricalData] = useState([]);
+  const [allSymbols, setAllSymbols] = useState({});
+  const [dolData, setDolData] = useState(null);
+  const [cofyData, setCofyData] = useState(null);
   const [news, setNews] = useState([]);
   const [projection, setProjection] = useState(null);
   const [loading, setLoading] = useState(true);
