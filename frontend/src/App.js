@@ -336,7 +336,13 @@ function App() {
             return (
               <Card 
                 key={symbol} 
-                className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all"
+                className={`${
+                  changePct > 0 
+                    ? 'card-3d-positive' 
+                    : changePct < 0 
+                      ? 'card-3d-negative' 
+                      : 'card-3d-neutral'
+                }`}
                 data-testid={`symbol-${symbol}`}
               >
                 <CardHeader className="pb-2">
