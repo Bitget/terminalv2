@@ -272,8 +272,17 @@ Forneça uma análise em formato JSON com:
 
 Retorne APENAS o JSON, sem texto adicional."""
         
-        user_message = UserMessage(text=prompt)
-        response = await chat.send_message(user_message)
+        # Chamar OpenAI
+        response = openai.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "Você é um analista especializado em mercado de café e agronegócio brasileiro. Analise as notícias fornecidas e forneça uma projeção de preços objetiva e profissional."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7
+        )
+        
+        response_text = response.choices[0].message.content
         
         # Parse da resposta
         import json
