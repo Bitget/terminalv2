@@ -41,21 +41,9 @@ function App() {
   const fetchCoffeeData = async () => {
     try {
       const response = await axios.get(`${API}/coffee/all`);
-      setCoffeeData(response.data);
-      
-      // Adicionar ao histórico
-      setHistoricalData(prev => {
-        const newData = {
-          time: new Date().toLocaleTimeString('pt-BR'),
-          kc: response.data.kc?.price || 0,
-          dol: response.data.dol?.open || response.data.dol?.price || 0,
-          cofy: response.data.cofy?.cofy_brl || 0,
-        };
-        const updated = [...prev, newData];
-        // Manter apenas últimos 60 pontos
-        return updated.slice(-60);
-      });
-      
+      setAllSymbols(response.data.symbols || {});
+      setDolData(response.data.dol || null);
+      setCofyData(response.data.cofy || null);
       setLastUpdate(new Date());
     } catch (error) {
       console.error('Erro ao buscar dados:', error);
