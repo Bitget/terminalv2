@@ -48,6 +48,17 @@ class PriceProjection(BaseModel):
     outlook: str
     key_factors: List[str]
 
+class ReferenceContract(BaseModel):
+    symbol: str
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AdminLogin(BaseModel):
+    password: str
+
+class UpdateReference(BaseModel):
+    password: str
+    symbol: str
+
 
 # Cotação endpoints
 @api_router.get("/coffee/kc")
