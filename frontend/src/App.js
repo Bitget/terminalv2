@@ -287,68 +287,8 @@ function App() {
         </Card>
       </div>
 
-      {/* Gráfico e Informações */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        {/* Gráfico */}
-        <Card className="lg:col-span-2 bg-zinc-950 border-emerald-900/30" data-testid="chart-card">
-          <CardHeader>
-            <CardTitle className="text-emerald-400 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5" />
-              GRÁFICO EM TEMPO REAL
-            </CardTitle>
-            <CardDescription className="text-gray-500">Últimos 60 segundos</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={historicalData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-                <XAxis 
-                  dataKey="time" 
-                  stroke="#6b7280" 
-                  style={{ fontSize: '12px', fontFamily: 'monospace' }}
-                />
-                <YAxis 
-                  stroke="#6b7280" 
-                  style={{ fontSize: '12px', fontFamily: 'monospace' }}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#18181b', 
-                    border: '1px solid #10b981',
-                    borderRadius: '4px'
-                  }}
-                />
-                <Legend />
-                <Line 
-                  type="monotone" 
-                  dataKey="kc" 
-                  stroke="#10b981" 
-                  strokeWidth={2}
-                  dot={false}
-                  name="Café KC"
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="dol" 
-                  stroke="#3b82f6" 
-                  strokeWidth={2}
-                  dot={false}
-                  name="Dólar"
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="cofy" 
-                  stroke="#f59e0b" 
-                  strokeWidth={2}
-                  dot={false}
-                  name="COFY"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        {/* Projeção IA */}
+      {/* Projeção IA */}
+      <div className="mb-6">
         <Card className="bg-zinc-950 border-emerald-900/30" data-testid="ai-projection-card">
           <CardHeader>
             <CardTitle className="text-emerald-400 flex items-center gap-2">
