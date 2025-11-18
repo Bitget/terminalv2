@@ -193,7 +193,14 @@ function App() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {/* Contrato de Referência */}
           {referenceContract && (
-            <Card className="bg-zinc-950 border-emerald-500 border-2 hover:border-emerald-400 transition-all" data-testid="reference-contract">
+            <Card 
+              className={`${
+                referenceContract[1].changePct >= 0 
+                  ? 'card-3d-reference-positive card-shine-positive' 
+                  : 'card-3d-reference-negative card-shine-negative'
+              }`}
+              data-testid="reference-contract"
+            >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <div>
