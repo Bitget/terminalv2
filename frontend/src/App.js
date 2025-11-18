@@ -205,10 +205,20 @@ function App() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
-                      <Coffee className="w-6 h-6" />
+                      <Coffee className="w-6 h-6 animate-pulse" />
                       {referenceContract[0]}
                     </CardTitle>
-                    <CardDescription className="text-xs text-emerald-300">CONTRATO DE REFERÊNCIA</CardDescription>
+                    <CardDescription 
+                      className="text-xs font-bold tracking-wider"
+                      style={{
+                        color: referenceContract[1].changePct >= 0 ? '#10b981' : '#ef4444',
+                        textShadow: referenceContract[1].changePct >= 0 
+                          ? '0 0 10px rgba(16, 185, 129, 0.8)' 
+                          : '0 0 10px rgba(239, 68, 68, 0.8)'
+                      }}
+                    >
+                      ⭐ CONTRATO DE REFERÊNCIA ⭐
+                    </CardDescription>
                   </div>
                   <Badge 
                     variant={referenceContract[1].changePct >= 0 ? 'default' : 'destructive'} 
