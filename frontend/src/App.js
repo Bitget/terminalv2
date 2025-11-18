@@ -36,6 +36,31 @@ function App() {
     }
   };
 
+  // Função para compartilhar projeção IA
+  const shareProjection = () => {
+    if (!projection) return;
+    
+    const text = `📊 PROJEÇÃO IA - Terminal Trader\n\n` +
+                 `Perspectiva: ${projection.outlook}\n` +
+                 `Tendência: ${projection.tendency}\n\n` +
+                 `Análise: ${projection.analysis}\n\n` +
+                 `Fatores Chave:\n${projection.key_factors?.map((f, i) => `${i+1}. ${f}`).join('\n')}\n\n` +
+                 `Via Terminal Trader - Café NY`;
+    const url = window.location.href;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: 'Projeção IA - Terminal Trader',
+        text: text,
+        url: url
+      }).catch(() => {});
+    } else {
+      // Fallback: copiar para clipboard
+      navigator.clipboard.writeText(text + '\n' + url);
+      alert('Projeção copiada para a área de transferência!');
+    }
+  };
+
   // Buscar dados de cotação
   const fetchCoffeeData = async () => {
     try {
