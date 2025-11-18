@@ -121,25 +121,27 @@ async def get_coffee_cofy():
 
 @api_router.get("/coffee/all")
 async def get_all_coffee_data():
-    """Busca todas as cotações em paralelo"""
+    """Busca todas as cotações de todas as bolsas"""
     try:
         async with httpx.AsyncClient() as client:
-            # Fazer todas as requisições em paralelo
-            kc_task = client.get("https://cofy.app/api/data/oncafe_kc.json", timeout=10.0)
+            # Buscar todas as bolsas da API oncafe_all.json
+            all_response = await client.get("https://cofy.app/api/data/oncafe_all.json", timeout=10.0)
+            all_response.raise_for_status()
+            all_data = all_response.json()
+            
+            # Buscar dólar e cofy também
             dol_task = client.get("https://cofy.app/api/data/oncafe_dol.json", timeout=10.0)
             cofy_task = client.get("https://cofy.app/api/data/oncafe_cofy.json", timeout=10.0)
             
-            kc_response, dol_response, cofy_response = await asyncio.gather(
-                kc_task, dol_task, cofy_task, return_exceptions=True
+            dol_response, cofy_response = await asyncio.gather(
+                dol_task, cofy_task, return_exceptions=True
             )
             
-            result = {}
+            result = {
+                "symbols": all_data.get("symbols", {}),
+                "ts": all_data.get("ts", "")
+            }
             
-            if not isinstance(kc_response, Exception):
-                result['kc'] = kc_response.json()
-            else:
-                result['kc'] = {"error": str(kc_response)}
-                
             if not isinstance(dol_response, Exception):
                 result['dol'] = dol_response.json()
             else:
