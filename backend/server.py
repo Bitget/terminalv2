@@ -288,13 +288,12 @@ Retorne APENAS o JSON, sem texto adicional."""
         import json
         try:
             # Tentar extrair JSON da resposta
-            response_text = response.strip()
             if "```json" in response_text:
                 response_text = response_text.split("```json")[1].split("```")[0]
             elif "```" in response_text:
                 response_text = response_text.split("```")[1].split("```")[0]
             
-            projection = json.loads(response_text)
+            projection = json.loads(response_text.strip())
         except:
             # Fallback se não conseguir parsear
             projection = {
