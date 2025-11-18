@@ -582,6 +582,16 @@ function App() {
                 <p className="mt-2">📧 Email: <a href="mailto:suporte@cofy.app" className="text-emerald-400 hover:underline">suporte@cofy.app</a></p>
                 <p>🌐 Site: <a href="https://cofy.app" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">cofy.app</a></p>
               </section>
+
+              <section>
+                <h3 className="text-lg font-semibold text-emerald-400 mb-2">🔧 Painel Admin</h3>
+                <p>Administradores podem alterar o contrato de referência:</p>
+                <p className="mt-2">
+                  <a href="/admin" className="text-emerald-400 hover:underline font-semibold">
+                    → Acessar Painel Admin
+                  </a>
+                </p>
+              </section>
             </div>
 
             <button
