@@ -259,14 +259,10 @@ function App() {
           <CardContent>
             <div className="flex items-end justify-between mb-3">
               <div>
-                <div className={`text-4xl font-bold font-mono ${getTrendColor(cofyVariation.trend)}`} data-testid="cofy-price">
+                <div className="text-4xl font-bold font-mono text-white" data-testid="cofy-price">
                   R$ {cofyPrice.toFixed(2)}
                 </div>
                 <div className="text-xs text-gray-500 mt-1">BRL por libra</div>
-              </div>
-              <div className={`flex items-center gap-1 ${getTrendColor(cofyVariation.trend)}`} data-testid="cofy-variation">
-                <TrendIcon trend={cofyVariation.trend} />
-                <span className="text-xl font-bold">{cofyVariation.value}%</span>
               </div>
             </div>
             
