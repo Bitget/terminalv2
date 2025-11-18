@@ -150,8 +150,69 @@ function App() {
         </div>
       </header>
 
-      {/* Cotações em destaque */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      {/* Cotações - Todas as Bolsas de Café */}
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+          <Coffee className="w-6 h-6" />
+          CONTRATOS FUTUROS - CAFÉ KC (NY)
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+          {activeSymbols.map(([symbol, data]) => {
+            const price = data.price || data.open || 0;
+            const open = data.open || 0;
+            const changeAbs = data.changeAbs || 0;
+            const changePct = data.changePct || 0;
+            
+            return (
+              <Card 
+                key={symbol} 
+                className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all"
+                data-testid={`symbol-${symbol}`}
+              >
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center justify-between text-emerald-400">
+                    <span>{symbol}</span>
+                    <Badge variant={changePct >= 0 ? 'default' : 'destructive'} className="text-xs">
+                      {changePct >= 0 ? '↑' : '↓'} {Math.abs(changePct).toFixed(2)}%
+                    </Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="mb-3">
+                    <div className={`text-3xl font-bold font-mono ${changePct >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
+                      {price.toFixed(2)}
+                    </div>
+                    <div className="text-xs text-gray-500">USD/LB</div>
+                    {changeAbs !== 0 && (
+                      <div className={`text-sm font-mono mt-1 ${changePct >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
+                        {changeAbs >= 0 ? '+' : ''}{changeAbs.toFixed(2)} pts
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-3 gap-2 text-xs border-t border-zinc-800 pt-2">
+                    <div>
+                      <div className="text-gray-500">Abertura</div>
+                      <div className="text-white font-mono">{open.toFixed(2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Máxima</div>
+                      <div className="text-white font-mono">{(data.high || 0).toFixed(2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Mínima</div>
+                      <div className="text-white font-mono">{(data.low || 0).toFixed(2)}</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Dólar e Token COFY */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Café KC */}
         <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="coffee-kc-card">
           <CardHeader className="pb-3">
