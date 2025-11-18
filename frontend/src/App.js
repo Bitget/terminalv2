@@ -155,11 +155,140 @@ function App() {
         </div>
       </header>
 
-      {/* Cotações - Todas as Bolsas de Café */}
+      {/* Cards em Destaque no Topo - Referência, Dólar e COFY */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
           <Coffee className="w-6 h-6" />
-          CONTRATOS FUTUROS - CAFÉ KC (NY)
+          COTAÇÕES EM DESTAQUE
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          {/* Contrato de Referência */}
+          {referenceContract && (
+            <Card className="bg-zinc-950 border-emerald-500 border-2 hover:border-emerald-400 transition-all" data-testid="reference-contract">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
+                      <Coffee className="w-6 h-6" />
+                      {referenceContract[0]}
+                    </CardTitle>
+                    <CardDescription className="text-xs text-emerald-300">CONTRATO DE REFERÊNCIA</CardDescription>
+                  </div>
+                  <Badge 
+                    variant={referenceContract[1].changePct >= 0 ? 'default' : 'destructive'} 
+                    className="text-sm font-bold"
+                  >
+                    {referenceContract[1].changePct >= 0 ? '↑' : '↓'} {Math.abs(referenceContract[1].changePct).toFixed(2)}%
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-3">
+                  <div className={`text-5xl font-bold font-mono ${referenceContract[1].changePct >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
+                    {(referenceContract[1].price || referenceContract[1].open || 0).toFixed(2)}
+                  </div>
+                  <div className="text-sm text-gray-400 mt-1">USD/LB</div>
+                  {referenceContract[1].changeAbs !== 0 && (
+                    <div className={`text-lg font-mono mt-2 ${referenceContract[1].changePct >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
+                      {referenceContract[1].changeAbs >= 0 ? '+' : ''}{referenceContract[1].changeAbs.toFixed(2)} pontos
+                    </div>
+                  )}
+                </div>
+                
+                <div className="grid grid-cols-3 gap-2 text-xs border-t border-emerald-800 pt-3">
+                  <div>
+                    <div className="text-gray-400">Abertura</div>
+                    <div className="text-white font-mono font-bold">{(referenceContract[1].open || 0).toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-400">Máxima</div>
+                    <div className="text-white font-mono font-bold">{(referenceContract[1].high || 0).toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-400">Mínima</div>
+                    <div className="text-white font-mono font-bold">{(referenceContract[1].low || 0).toFixed(2)}</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Dólar */}
+          <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="dollar-card-top">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
+                <DollarSign className="w-6 h-6" />
+                DÓLAR
+              </CardTitle>
+              <CardDescription className="text-xs text-gray-400">BRL/USD</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-3">
+                <div className="text-5xl font-bold font-mono text-white">
+                  {dolPrice.toFixed(4)}
+                </div>
+                <div className="text-sm text-gray-400 mt-1">Reais por Dólar</div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-2 text-xs border-t border-zinc-800 pt-3">
+                <div>
+                  <div className="text-gray-400">Abertura</div>
+                  <div className="text-white font-mono">{dolPrice.toFixed(4)}</div>
+                </div>
+                <div>
+                  <div className="text-gray-400">Máxima</div>
+                  <div className="text-white font-mono">{dolHigh.toFixed(4)}</div>
+                </div>
+                <div>
+                  <div className="text-gray-400">Mínima</div>
+                  <div className="text-white font-mono">{dolLow.toFixed(4)}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Token COFY */}
+          <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="cofy-token-card-top">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
+                <TrendingUp className="w-6 h-6" />
+                TOKEN COFY
+              </CardTitle>
+              <CardDescription className="text-xs text-gray-400">1 Token = 1 Libra de Café Digital</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-3">
+                <div className="text-5xl font-bold font-mono text-white">
+                  R$ {cofyPrice.toFixed(2)}
+                </div>
+                <div className="text-sm text-gray-400 mt-1">BRL por libra</div>
+              </div>
+              
+              <div className="border-t border-zinc-800 pt-3 mb-3">
+                <div className="text-xs text-gray-400 mb-1">SACA (60kg = 132.28 lb)</div>
+                <div className="text-2xl font-bold text-emerald-400 font-mono">
+                  R$ {(cofyPrice * 132.2772).toFixed(2)}
+                </div>
+              </div>
+              
+              <button 
+                onClick={() => window.open('https://cofy.app', '_blank')}
+                className="w-full bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2 px-4 rounded transition-colors flex items-center justify-center gap-2 text-sm"
+                data-testid="buy-cofy-button"
+              >
+                <TrendingUp className="w-4 h-4" />
+                COMPRAR TOKEN
+              </button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Todos os Contratos Futuros */}
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+          <Coffee className="w-6 h-6" />
+          TODOS OS CONTRATOS FUTUROS
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
           {activeSymbols.map(([symbol, data]) => {
