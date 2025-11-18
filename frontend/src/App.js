@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
 import axios from "axios";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { ArrowUp, ArrowDown, Minus, TrendingUp, DollarSign, Coffee, Newspaper, Brain, Share2, HelpCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
