@@ -378,11 +378,25 @@ function App() {
       <div className="mb-6">
         <Card className="bg-zinc-950 border-emerald-900/30 max-w-2xl mx-auto" data-testid="ai-projection-card">
           <CardHeader>
-            <CardTitle className="text-emerald-400 flex items-center gap-2">
-              <Brain className="w-5 h-5" />
-              PROJEÇÃO IA
-            </CardTitle>
-            <CardDescription className="text-gray-500">Análise baseada em notícias</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-emerald-400 flex items-center gap-2">
+                  <Brain className="w-5 h-5" />
+                  PROJEÇÃO IA
+                </CardTitle>
+                <CardDescription className="text-gray-500">Análise baseada em notícias</CardDescription>
+              </div>
+              {projection && (
+                <button
+                  onClick={shareProjection}
+                  className="flex items-center gap-1 text-sm text-emerald-400 hover:text-emerald-300 transition-colors px-3 py-1 border border-emerald-500 rounded hover:bg-emerald-500/10"
+                  data-testid="share-projection-button"
+                >
+                  <Share2 className="w-4 h-4" />
+                  Compartilhar
+                </button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             {projection ? (
