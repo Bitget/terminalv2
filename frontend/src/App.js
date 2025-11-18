@@ -118,16 +118,19 @@ function App() {
   
   const cofyPrice = cofyData?.cofy_brl || 0;
   
+  // Extrair símbolo de referência da API
+  const [referenceSymbol, setReferenceSymbol] = useState("KCH6");
+  
   // Filtrar símbolos ativos (com dados válidos)
   const activeSymbols = Object.entries(allSymbols).filter(([key, data]) => {
     return data.open !== null || data.price !== null;
   });
   
-  // Encontrar contrato de referência (primeiro contrato ativo - geralmente o mais próximo)
-  const referenceContract = activeSymbols.length > 0 ? activeSymbols[0] : null;
+  // Encontrar contrato de referência baseado no símbolo configurado
+  const referenceContract = activeSymbols.find(([symbol]) => symbol === referenceSymbol) || activeSymbols[0] || null;
   
   // Outros contratos (excluindo o de referência)
-  const otherContracts = activeSymbols.slice(1);
+  const otherContracts = activeSymbols.filter(([symbol]) => symbol !== referenceSymbol);
 
   if (loading) {
     return (
