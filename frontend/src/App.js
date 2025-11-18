@@ -213,49 +213,6 @@ function App() {
 
       {/* Dólar e Token COFY */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {/* Café KC */}
-        <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="coffee-kc-card">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
-              <Coffee className="w-5 h-5" />
-              CAFÉ KC (NY)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-end justify-between mb-3">
-              <div>
-                <div className={`text-4xl font-bold font-mono ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`} data-testid="kc-price">
-                  {kcPrice.toFixed(2)}
-                </div>
-                <div className="text-xs text-gray-500 mt-1">USD/LB</div>
-              </div>
-              <div className={`flex flex-col items-end gap-1`}>
-                <div className={`flex items-center gap-1 ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`} data-testid="kc-variation">
-                  {kcChangeAbs >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-                  <span className="text-xl font-bold">{kcChangePct}%</span>
-                </div>
-                <div className={`text-sm font-mono ${kcChangeAbs >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
-                  {kcChangeAbs >= 0 ? '+' : ''}{kcChangeAbs.toFixed(2)} pts
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs border-t border-zinc-800 pt-2">
-              <div>
-                <div className="text-gray-500">Abertura</div>
-                <div className="text-white font-mono">{kcOpen.toFixed(2)}</div>
-              </div>
-              <div>
-                <div className="text-gray-500">Máxima</div>
-                <div className="text-white font-mono">{kcHigh.toFixed(2)}</div>
-              </div>
-              <div>
-                <div className="text-gray-500">Mínima</div>
-                <div className="text-white font-mono">{kcLow.toFixed(2)}</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Dólar */}
         <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="dollar-card">
           <CardHeader className="pb-3">
