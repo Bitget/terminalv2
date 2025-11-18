@@ -218,20 +218,16 @@ function App() {
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
               <DollarSign className="w-5 h-5" />
-              DÓLAR
+              DÓLAR (BRL/USD)
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-end justify-between mb-3">
               <div>
-                <div className={`text-4xl font-bold font-mono ${dolVariation.trend === 'up' ? 'text-emerald-400' : dolVariation.trend === 'down' ? 'text-red-500' : 'text-white'}`} data-testid="dol-price">
+                <div className="text-4xl font-bold font-mono text-white" data-testid="dol-price">
                   {dolPrice.toFixed(4)}
                 </div>
                 <div className="text-xs text-gray-500 mt-1">BRL/USD</div>
-              </div>
-              <div className={`flex items-center gap-1 ${getTrendColor(dolVariation.trend)}`} data-testid="dol-variation">
-                <TrendIcon trend={dolVariation.trend} />
-                <span className="text-xl font-bold">{dolVariation.value}%</span>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs border-t border-zinc-800 pt-2">
