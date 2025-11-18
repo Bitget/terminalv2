@@ -100,54 +100,29 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Calcular variação
-  const getVariation = (current, previous) => {
-    if (!current || !previous) return { value: 0, trend: 'neutral' };
-    const diff = current - previous;
-    const percent = ((diff / previous) * 100).toFixed(2);
-    return {
-      value: percent,
-      trend: diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral'
-    };
-  };
-
   const TrendIcon = ({ trend }) => {
     if (trend === 'up') return <ArrowUp className="w-4 h-4" data-testid="trend-up-icon" />;
     if (trend === 'down') return <ArrowDown className="w-4 h-4" data-testid="trend-down-icon" />;
     return <Minus className="w-4 h-4" data-testid="trend-neutral-icon" />;
   };
 
-  const getTrendColor = (trend) => {
-    if (trend === 'up') return 'text-emerald-400';
-    if (trend === 'down') return 'text-red-500';
+  const getTrendColor = (changePct) => {
+    if (changePct > 0) return 'text-emerald-400';
+    if (changePct < 0) return 'text-red-500';
     return 'text-gray-400';
   };
 
-  // Extrair valores
-  const kcPrice = coffeeData.kc?.price || 0;
-  const kcOpen = coffeeData.kc?.open || 0;
-  const kcHigh = coffeeData.kc?.high || 0;
-  const kcLow = coffeeData.kc?.low || 0;
-  const kcChangeAbs = kcPrice - kcOpen;
-  const kcChangePct = kcOpen ? ((kcChangeAbs / kcOpen) * 100).toFixed(2) : 0;
+  // Extrair valores do dólar e cofy
+  const dolPrice = dolData?.open || dolData?.price || 0;
+  const dolHigh = dolData?.high || dolPrice;
+  const dolLow = dolData?.low || dolPrice;
   
-  const dolPrice = coffeeData.dol?.open || coffeeData.dol?.price || 0;
-  const dolHigh = coffeeData.dol?.high || dolPrice;
-  const dolLow = coffeeData.dol?.low || dolPrice;
+  const cofyPrice = cofyData?.cofy_brl || 0;
   
-  const cofyPrice = coffeeData.cofy?.cofy_brl || 0;
-
-  const kcVariation = historicalData.length > 1 
-    ? getVariation(historicalData[historicalData.length - 1].kc, historicalData[historicalData.length - 2].kc)
-    : { value: 0, trend: 'neutral' };
-  
-  const dolVariation = historicalData.length > 1 
-    ? getVariation(historicalData[historicalData.length - 1].dol, historicalData[historicalData.length - 2].dol)
-    : { value: 0, trend: 'neutral' };
-  
-  const cofyVariation = historicalData.length > 1 
-    ? getVariation(historicalData[historicalData.length - 1].cofy, historicalData[historicalData.length - 2].cofy)
-    : { value: 0, trend: 'neutral' };
+  // Filtrar símbolos ativos (com dados válidos)
+  const activeSymbols = Object.entries(allSymbols).filter(([key, data]) => {
+    return data.open !== null || data.price !== null;
+  });
 
   if (loading) {
     return (
