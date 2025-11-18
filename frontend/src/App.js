@@ -43,6 +43,7 @@ function App() {
       setAllSymbols(response.data.symbols || {});
       setDolData(response.data.dol || null);
       setCofyData(response.data.cofy || null);
+      setReferenceSymbol(response.data.reference_symbol || "KCH6");
       setLastUpdate(new Date());
     } catch (error) {
       console.error('Erro ao buscar dados:', error);
