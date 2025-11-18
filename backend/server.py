@@ -60,6 +60,81 @@ class UpdateReference(BaseModel):
     symbol: str
 
 
+# Admin endpoints
+@api_router.post("/admin/login")
+async def admin_login(credentials: AdminLogin):
+    """Validar senha do admin"""
+    try:
+        admin_password = os.environ.get('ADMIN_PASSWORD', '16078100')
+        if credentials.password == admin_password:
+            return {"success": True, "message": "Login autorizado"}
+        else:
+            raise HTTPException(status_code=401, detail="Senha incorreta")
+    except Exception as e:
+        logging.error(f"Error in admin login: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/admin/reference")
+async def get_reference_contract():
+    """Obter contrato de referência atual"""
+    try:
+        # Buscar do MongoDB
+        config = await db.config.find_one({"type": "reference_contract"})
+        if config:
+            return {"symbol": config.get("symbol", "KCH6")}
+        else:
+            # Padrão
+            return {"symbol": "KCH6"}
+    except Exception as e:
+        logging.error(f"Error getting reference contract: {e}")
+        return {"symbol": "KCH6"}
+
+@api_router.post("/admin/reference")
+async def update_reference_contract(data: UpdateReference):
+    """Atualizar contrato de referência"""
+    try:
+        # Validar senha
+        admin_password = os.environ.get('ADMIN_PASSWORD', '16078100')
+        if data.password != admin_password:
+            raise HTTPException(status_code=401, detail="Senha incorreta")
+        
+        # Atualizar no MongoDB
+        await db.config.update_one(
+            {"type": "reference_contract"},
+            {"$set": {
+                "symbol": data.symbol,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }},
+            upsert=True
+        )
+        
+        return {"success": True, "symbol": data.symbol, "message": "Contrato de referência atualizado"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating reference contract: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/admin/available-contracts")
+async def get_available_contracts():
+    """Listar todos os contratos disponíveis"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://cofy.app/api/data/oncafe_all.json", timeout=10.0)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Filtrar apenas símbolos ativos
+            symbols = data.get("symbols", {})
+            active = [{"symbol": k, "price": v.get("open") or v.get("price")} 
+                     for k, v in symbols.items() 
+                     if (v.get("open") is not None or v.get("price") is not None)]
+            
+            return {"contracts": active}
+    except Exception as e:
+        logging.error(f"Error getting available contracts: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Cotação endpoints
 @api_router.get("/coffee/kc")
 async def get_coffee_kc():
