@@ -299,13 +299,21 @@ function App() {
           </Card>
 
           {/* Token COFY */}
-          <Card className="card-3d-neutral" data-testid="cofy-token-card-top">
+          <Card className="card-3d-cofy" data-testid="cofy-token-card-top">
             <CardHeader className="pb-2">
-              <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
-                <TrendingUp className="w-6 h-6" />
+              <CardTitle className="text-xl flex items-center gap-2" style={{ color: '#fbbf24' }}>
+                <TrendingUp className="w-6 h-6 animate-pulse" />
                 TOKEN COFY
               </CardTitle>
-              <CardDescription className="text-xs text-gray-400">1 Token = 1 Libra de Café Digital</CardDescription>
+              <CardDescription 
+                className="text-xs font-bold tracking-wider"
+                style={{
+                  color: '#f59e0b',
+                  textShadow: '0 0 10px rgba(251, 191, 36, 0.8)'
+                }}
+              >
+                💰 CAFÉ DIGITAL TOKENIZADO 💰
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="mb-3">
