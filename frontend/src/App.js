@@ -212,7 +212,12 @@ function App() {
                   </div>
                   <Badge 
                     variant={referenceContract[1].changePct >= 0 ? 'default' : 'destructive'} 
-                    className="text-sm font-bold"
+                    className="text-sm font-bold animate-pulse"
+                    style={{
+                      boxShadow: referenceContract[1].changePct >= 0 
+                        ? '0 0 20px rgba(16, 185, 129, 0.6)' 
+                        : '0 0 20px rgba(239, 68, 68, 0.6)'
+                    }}
                   >
                     {referenceContract[1].changePct >= 0 ? '↑' : '↓'} {Math.abs(referenceContract[1].changePct).toFixed(2)}%
                   </Badge>
