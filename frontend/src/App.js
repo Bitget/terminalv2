@@ -289,7 +289,7 @@ function App() {
 
       {/* Projeção IA */}
       <div className="mb-6">
-        <Card className="bg-zinc-950 border-emerald-900/30" data-testid="ai-projection-card">
+        <Card className="bg-zinc-950 border-emerald-900/30 max-w-2xl mx-auto" data-testid="ai-projection-card">
           <CardHeader>
             <CardTitle className="text-emerald-400 flex items-center gap-2">
               <Brain className="w-5 h-5" />
