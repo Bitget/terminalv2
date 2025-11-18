@@ -122,6 +122,12 @@ function App() {
   const activeSymbols = Object.entries(allSymbols).filter(([key, data]) => {
     return data.open !== null || data.price !== null;
   });
+  
+  // Encontrar contrato de referência (primeiro contrato ativo - geralmente o mais próximo)
+  const referenceContract = activeSymbols.length > 0 ? activeSymbols[0] : null;
+  
+  // Outros contratos (excluindo o de referência)
+  const otherContracts = activeSymbols.slice(1);
 
   if (loading) {
     return (
