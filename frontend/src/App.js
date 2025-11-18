@@ -317,25 +317,51 @@ function App() {
             </CardHeader>
             <CardContent>
               <div className="mb-3">
-                <div className="text-5xl font-bold font-mono text-white">
+                <div 
+                  className="text-5xl font-bold font-mono"
+                  style={{
+                    color: '#fbbf24',
+                    textShadow: '0 0 20px rgba(251, 191, 36, 0.6), 0 0 40px rgba(251, 191, 36, 0.3)'
+                  }}
+                >
                   R$ {cofyPrice.toFixed(2)}
                 </div>
-                <div className="text-sm text-gray-400 mt-1">BRL por libra</div>
+                <div className="text-sm text-amber-200 mt-1">BRL por libra</div>
               </div>
               
-              <div className="border-t border-zinc-800 pt-3 mb-3">
-                <div className="text-xs text-gray-400 mb-1">SACA (60kg = 132.28 lb)</div>
-                <div className="text-2xl font-bold text-emerald-400 font-mono">
+              <div className="border-t border-amber-700/50 pt-3 mb-3">
+                <div className="text-xs text-amber-200/70 mb-1">SACA (60kg = 132.28 lb)</div>
+                <div 
+                  className="text-2xl font-bold font-mono"
+                  style={{
+                    color: '#10b981',
+                    textShadow: '0 0 15px rgba(16, 185, 129, 0.5)'
+                  }}
+                >
                   R$ {(cofyPrice * 132.2772).toFixed(2)}
                 </div>
               </div>
               
               <button 
                 onClick={() => window.open('https://cofy.app', '_blank')}
-                className="w-full bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-2 px-4 rounded transition-colors flex items-center justify-center gap-2 text-sm"
+                className="w-full font-bold py-3 px-4 rounded transition-all flex items-center justify-center gap-2 text-sm"
+                style={{
+                  background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+                  color: '#000',
+                  boxShadow: '0 4px 15px rgba(251, 191, 36, 0.4), 0 0 20px rgba(251, 191, 36, 0.2)',
+                  transform: 'translateY(0)',
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.transform = 'translateY(-2px)';
+                  e.target.style.boxShadow = '0 6px 20px rgba(251, 191, 36, 0.6), 0 0 30px rgba(251, 191, 36, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.transform = 'translateY(0)';
+                  e.target.style.boxShadow = '0 4px 15px rgba(251, 191, 36, 0.4), 0 0 20px rgba(251, 191, 36, 0.2)';
+                }}
                 data-testid="buy-cofy-button"
               >
-                <TrendingUp className="w-4 h-4" />
+                <TrendingUp className="w-5 h-5" />
                 COMPRAR TOKEN
               </button>
             </CardContent>
