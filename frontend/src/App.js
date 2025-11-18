@@ -284,7 +284,7 @@ function App() {
           </Card>
 
           {/* Token COFY */}
-          <Card className="bg-zinc-950 border-emerald-900/30 hover:border-emerald-500/50 transition-all" data-testid="cofy-token-card-top">
+          <Card className="card-3d-neutral" data-testid="cofy-token-card-top">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl flex items-center gap-2 text-emerald-400">
                 <TrendingUp className="w-6 h-6" />
