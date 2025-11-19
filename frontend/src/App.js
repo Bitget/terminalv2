@@ -649,7 +649,7 @@ function App() {
                 <h3 className="text-lg font-semibold text-emerald-400 mb-2">🔧 Painel Admin</h3>
                 <p>Administradores podem alterar o contrato de referência:</p>
                 <p className="mt-2">
-                  <a href="/admin" className="text-emerald-400 hover:underline font-semibold">
+                  <a href={`${process.env.PUBLIC_URL}/admin`} className="text-emerald-400 hover:underline font-semibold">
                     → Acessar Painel Admin
                   </a>
                 </p>
