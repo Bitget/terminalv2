@@ -134,7 +134,7 @@ function Admin() {
               </button>
               
               <a
-                href="/"
+                href={process.env.PUBLIC_URL || "/"}
                 className="block text-center text-emerald-400 hover:text-emerald-300 text-sm"
               >
                 ← Voltar ao Terminal
