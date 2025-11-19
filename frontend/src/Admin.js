@@ -157,7 +157,7 @@ function Admin() {
           </div>
           <div className="flex gap-2">
             <a
-              href="/"
+              href={process.env.PUBLIC_URL || "/"}
               className="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
